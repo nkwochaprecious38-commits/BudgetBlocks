@@ -13,13 +13,13 @@ export default function Budgets() {
   const full = budgets.length >= plan.budgets;
   async function create(e: React.FormEvent) {
     e.preventDefault(); if (full) return; setBusy(true); setErr("");
-    const { data, error } = await createClient().from("bb_budgets").insert({ name: name.trim(), fiscal_year: year, user_id: userId }).select().single();
+    const { data, error } = await createClient().from("bbx_budgets").insert({ name: name.trim(), fiscal_year: year, user_id: userId }).select().single();
     setBusy(false); if (error) return setErr(error.message);
     setName(""); await refresh(); select(data.id);
   }
   async function remove(id: string) {
     if (!confirm("Delete this budget and all of its lines, actuals and scenarios?")) return;
-    const { error } = await createClient().from("bb_budgets").delete().eq("id", id); if (error) setErr(error.message); else refresh();
+    const { error } = await createClient().from("bbx_budgets").delete().eq("id", id); if (error) setErr(error.message); else refresh();
   }
   return (<>
     <Head title="Budgets" sub={`${budgets.length} of ${plan.budgets} budgets used on the ${plan.name} plan.`} />

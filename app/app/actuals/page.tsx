@@ -18,7 +18,7 @@ export default function Actuals() {
 
   async function add(e: React.FormEvent) {
     e.preventDefault(); setErr(""); setMsg("");
-    const { error } = await sb.from("bb_transactions").insert({ budget_id: bid, user_id: userId, type: f.type, category: f.category.trim(), date: f.date, description: f.description.trim() || null, amount: Number(f.amount) });
+    const { error } = await sb.from("bbx_transactions").insert({ budget_id: bid, user_id: userId, type: f.type, category: f.category.trim(), date: f.date, description: f.description.trim() || null, amount: Number(f.amount) });
     if (error) return setErr(error.message);
     setF({ ...f, category: "", description: "", amount: "" }); setMsg("Entry added."); reload();
   }
@@ -28,12 +28,12 @@ export default function Actuals() {
     if (errors.length) setErr(`${errors.length} invalid row(s). ${errors.slice(0, 3).join(" | ")}`);
     if (!ok.length) return;
     // keep the original file in private storage (folder = user id) for traceability
-    const up = await sb.storage.from("bb-imports").upload(`${userId}/${Date.now()}-${file.name.replace(/[^\w.-]/g, "_")}`, file, { contentType: "text/csv" });
-    const { error } = await sb.from("bb_transactions").insert(ok.map((r) => ({ budget_id: bid, user_id: userId, type: r.type, category: r.category, date: r.date, description: r.description || null, amount: r.amount })));
+    const up = await sb.storage.from("bbx-imports").upload(`${userId}/${Date.now()}-${file.name.replace(/[^\w.-]/g, "_")}`, file, { contentType: "text/csv" });
+    const { error } = await sb.from("bbx_transactions").insert(ok.map((r) => ({ budget_id: bid, user_id: userId, type: r.type, category: r.category, date: r.date, description: r.description || null, amount: r.amount })));
     if (error) return setErr(error.message);
     setMsg(`Imported ${ok.length} entries.${up.error ? " (Original file was not stored: " + up.error.message + ")" : ""}`); reload();
   }
-  async function del(id: string) { const { error } = await sb.from("bb_transactions").delete().eq("id", id); if (error) setErr(error.message); else reload(); }
+  async function del(id: string) { const { error } = await sb.from("bbx_transactions").delete().eq("id", id); if (error) setErr(error.message); else reload(); }
 
   return (<>
     <Head title="Actuals" sub="Record what actually happened, one entry at a time or by CSV." action={<BudgetPicker />} />

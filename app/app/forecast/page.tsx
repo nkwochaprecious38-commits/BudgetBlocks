@@ -15,7 +15,7 @@ export default function Forecast() {
   const { lines, txs, loading, error, sb } = useBudgetData(selected?.id ?? null);
   const [scn, setScn] = useState<Scn[]>([]); const [g, setG] = useState(0); const [e, setE] = useState(0); const [name, setName] = useState(""); const [err, setErr] = useState("");
   const bid = selected?.id;
-  const load = async () => { if (!bid) return setScn([]); const { data } = await sb.from("bb_scenarios").select("id,name,revenue_growth,expense_change").eq("budget_id", bid).order("created_at"); setScn((data ?? []).map((x: any) => ({ ...x, revenue_growth: Number(x.revenue_growth), expense_change: Number(x.expense_change) }))); };
+  const load = async () => { if (!bid) return setScn([]); const { data } = await sb.from("bbx_scenarios").select("id,name,revenue_growth,expense_change").eq("budget_id", bid).order("created_at"); setScn((data ?? []).map((x: any) => ({ ...x, revenue_growth: Number(x.revenue_growth), expense_change: Number(x.expense_change) }))); };
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [bid]);
   if (l0) return <Loading />;
   if (!selected) return (<><Head title="Forecast" /><NoBudget /></>);
@@ -27,10 +27,10 @@ export default function Forecast() {
 
   async function save(ev: React.FormEvent) {
     ev.preventDefault(); setErr("");
-    const { error } = await sb.from("bb_scenarios").insert({ budget_id: bid, user_id: userId, name: name.trim(), revenue_growth: g, expense_change: e });
+    const { error } = await sb.from("bbx_scenarios").insert({ budget_id: bid, user_id: userId, name: name.trim(), revenue_growth: g, expense_change: e });
     if (error) return setErr(error.message); setName(""); load();
   }
-  async function del(id: string) { await sb.from("bb_scenarios").delete().eq("id", id); load(); }
+  async function del(id: string) { await sb.from("bbx_scenarios").delete().eq("id", id); load(); }
 
   return (<>
     <Head title="Forecast & scenarios" sub="Actual months stay as recorded. Remaining months start from the average of the last three actual months, then your drivers apply." action={<BudgetPicker />} />

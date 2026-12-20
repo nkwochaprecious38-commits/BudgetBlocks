@@ -8,7 +8,7 @@ export default function Contact() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setState("sending");
     const f = new FormData(e.currentTarget);
-    const { error } = await createClient().from("bb_contact_messages").insert({ name: String(f.get("name")), email: String(f.get("email")), subject: String(f.get("subject")), message: String(f.get("message")) });
+    const { error } = await createClient().from("bbx_contact_messages").insert({ name: String(f.get("name")), email: String(f.get("email")), subject: String(f.get("subject")), message: String(f.get("message")) });
     if (error) { setErr(error.message); setState("error"); } else setState("done");
   }
   return (<>

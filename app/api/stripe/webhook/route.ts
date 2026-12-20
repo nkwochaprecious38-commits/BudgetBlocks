@@ -26,10 +26,10 @@ export async function POST(req: Request) {
     const s = event.data.object;
     const plan = PLAN_BY_AMOUNT[s.amount_total as number];
     if (s.payment_status === "paid" && s.client_reference_id && plan) {
-      await admin.from("bb_subscriptions").upsert({ user_id: s.client_reference_id, plan, status: "active", stripe_session_id: s.id, stripe_customer_id: s.customer ?? null, amount_total: s.amount_total, updated_at: new Date().toISOString() });
+      await admin.from("bbx_subscriptions").upsert({ user_id: s.client_reference_id, plan, status: "active", stripe_session_id: s.id, stripe_customer_id: s.customer ?? null, amount_total: s.amount_total, updated_at: new Date().toISOString() });
     }
   } else if (event.type === "customer.subscription.deleted" && event.data.object.customer) {
-    await admin.from("bb_subscriptions").update({ plan: "free", status: "active", updated_at: new Date().toISOString() }).eq("stripe_customer_id", event.data.object.customer);
+    await admin.from("bbx_subscriptions").update({ plan: "free", status: "active", updated_at: new Date().toISOString() }).eq("stripe_customer_id", event.data.object.customer);
   }
   return NextResponse.json({ received: true });
 }
