@@ -21,7 +21,7 @@ export default function BudgetDetail({ params }: { params: Promise<{ id: string 
     e.preventDefault(); setErr(""); setMsg("");
     const amt = Number(f.amount); if (!(amt >= 0)) return setErr("Enter a valid amount.");
     const months = f.month === "all" ? monthsOf(b!.fiscal_year) : [`${b!.fiscal_year}-${f.month}`];
-    const { error } = await sb.from("budget_lines").insert(months.map((m) => ({ budget_id: id, user_id: userId, type: f.type, category: f.category.trim(), month: `${m}-01`, amount: amt })));
+    const { error } = await sb.from("bb_budget_lines").insert(months.map((m) => ({ budget_id: id, user_id: userId, type: f.type, category: f.category.trim(), month: `${m}-01`, amount: amt })));
     if (error) return setErr(error.message);
     setF({ ...f, category: "", amount: "" }); setMsg(`Added ${months.length} line(s).`); reload();
   }
@@ -30,11 +30,11 @@ export default function BudgetDetail({ params }: { params: Promise<{ id: string 
     const { ok, errors } = validate(LineRow, parseCsv(await file.text()));
     if (errors.length) setErr(`${errors.length} invalid row(s). ${errors.slice(0, 3).join(" | ")}`);
     if (!ok.length) return;
-    const { error } = await sb.from("budget_lines").insert(ok.map((r) => ({ budget_id: id, user_id: userId, type: r.type, category: r.category, month: `${r.month}-01`, amount: r.amount })));
+    const { error } = await sb.from("bb_budget_lines").insert(ok.map((r) => ({ budget_id: id, user_id: userId, type: r.type, category: r.category, month: `${r.month}-01`, amount: r.amount })));
     if (error) return setErr(error.message);
     setMsg(`Imported ${ok.length} line(s).`); reload();
   }
-  async function del(lineId: string) { const { error } = await sb.from("budget_lines").delete().eq("id", lineId); if (error) setErr(error.message); else reload(); }
+  async function del(lineId: string) { const { error } = await sb.from("bb_budget_lines").delete().eq("id", lineId); if (error) setErr(error.message); else reload(); }
 
   const sorted = [...lines].sort((a, c) => a.category.localeCompare(c.category) || a.month.localeCompare(c.month));
   return (<>

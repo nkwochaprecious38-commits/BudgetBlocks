@@ -9,9 +9,9 @@ export default function Settings() {
   const [p, setP] = useState({ full_name: "", company: "" }); const [pw, setPw] = useState("");
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
   const sb = createClient();
-  useEffect(() => { sb.from("profiles").select("full_name,company").eq("id", userId).maybeSingle().then(({ data }) => data && setP({ full_name: data.full_name ?? "", company: data.company ?? "" })); /* eslint-disable-next-line */ }, [userId]);
+  useEffect(() => { sb.from("bb_profiles").select("full_name,company").eq("id", userId).maybeSingle().then(({ data }) => data && setP({ full_name: data.full_name ?? "", company: data.company ?? "" })); /* eslint-disable-next-line */ }, [userId]);
   async function saveProfile(e: React.FormEvent) { e.preventDefault(); setErr(""); setMsg("");
-    const { error } = await sb.from("profiles").upsert({ id: userId, ...p }); if (error) setErr(error.message); else setMsg("Profile saved."); }
+    const { error } = await sb.from("bb_profiles").upsert({ id: userId, ...p }); if (error) setErr(error.message); else setMsg("Profile saved."); }
   async function savePw(e: React.FormEvent) { e.preventDefault(); setErr(""); setMsg("");
     const { error } = await sb.auth.updateUser({ password: pw }); if (error) setErr(error.message); else { setMsg("Password updated."); setPw(""); } }
   return (<>

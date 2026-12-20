@@ -11,7 +11,7 @@ AI-native budgeting and FP&A platform. Next.js 15 (App Router) · React 19 · Ty
 ## Setup
 1. `npm install`
 2. Copy `.env.example` to `.env.local` and fill it in.
-3. **Run `supabase/schema.sql` once** in Supabase Dashboard > SQL Editor (tables, RLS policies, signup trigger, `imports` storage bucket).
+3. **Run `supabase/schema.sql` once** in Supabase Dashboard > SQL Editor (tables, RLS policies, `bb-imports` storage bucket).
 4. In Supabase > Authentication > URL Configuration, set Site URL to your domain and add `https://YOUR-DOMAIN/auth/callback` to Redirect URLs.
 5. `npm run dev`
 

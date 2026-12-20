@@ -33,17 +33,17 @@ export async function POST(req: Request) {
   const { data: { user }, error: uerr } = await sb.auth.getUser(token);
   if (uerr || !user) return NextResponse.json({ error: "Session expired. Sign in again." }, { status: 401 });
 
-  const { data: sub } = await sb.from("subscriptions").select("plan,status").eq("user_id", user.id).maybeSingle();
+  const { data: sub } = await sb.from("bb_subscriptions").select("plan,status").eq("user_id", user.id).maybeSingle();
   const plan = planById(sub?.status === "active" ? sub?.plan : "free");
   const start = new Date(); start.setUTCDate(1); start.setUTCHours(0, 0, 0, 0);
-  const { count } = await sb.from("ai_usage").select("id", { count: "exact", head: true }).gte("created_at", start.toISOString());
+  const { count } = await sb.from("bb_ai_usage").select("id", { count: "exact", head: true }).gte("created_at", start.toISOString());
   if ((count ?? 0) >= plan.aiPerMonth) return NextResponse.json({ error: `Monthly AI limit reached for the ${plan.name} plan.` }, { status: 429 });
 
-  const { data: budget } = await sb.from("budgets").select("name,fiscal_year").eq("id", parsed.data.budgetId).maybeSingle();
+  const { data: budget } = await sb.from("bb_budgets").select("name,fiscal_year").eq("id", parsed.data.budgetId).maybeSingle();
   if (!budget) return NextResponse.json({ error: "Budget not found." }, { status: 404 });
   const [l, t] = await Promise.all([
-    sb.from("budget_lines").select("type,category,month,amount").eq("budget_id", parsed.data.budgetId).limit(5000),
-    sb.from("transactions").select("type,category,date,amount").eq("budget_id", parsed.data.budgetId).limit(5000),
+    sb.from("bb_budget_lines").select("type,category,month,amount").eq("budget_id", parsed.data.budgetId).limit(5000),
+    sb.from("bb_transactions").select("type,category,date,amount").eq("budget_id", parsed.data.budgetId).limit(5000),
   ]);
   const lines = (l.data ?? []).map((x: any) => ({ ...x, amount: Number(x.amount) })) as Line[];
   const txs = (t.data ?? []).map((x: any) => ({ ...x, amount: Number(x.amount) })) as Tx[];
@@ -67,6 +67,6 @@ export async function POST(req: Request) {
   let insight;
   try { insight = Insight.parse(JSON.parse(j?.candidates?.[0]?.content?.parts?.[0]?.text ?? "")); }
   catch { return NextResponse.json({ error: "The AI returned an unusable answer. Try again." }, { status: 502 }); }
-  await sb.from("ai_usage").insert({ user_id: user.id, kind: "variance_insight", budget_id: parsed.data.budgetId });
+  await sb.from("bb_ai_usage").insert({ user_id: user.id, kind: "variance_insight", budget_id: parsed.data.budgetId });
   return NextResponse.json({ insight });
 }

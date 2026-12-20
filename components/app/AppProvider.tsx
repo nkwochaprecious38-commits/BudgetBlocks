@@ -22,9 +22,9 @@ export default function AppProvider({ userId, email, children }: { userId: strin
   const refresh = useCallback(async () => {
     const monthStart = new Date(); monthStart.setUTCDate(1); monthStart.setUTCHours(0, 0, 0, 0);
     const [b, s, u] = await Promise.all([
-      sb.from("budgets").select("*").order("created_at", { ascending: false }),
-      sb.from("subscriptions").select("plan,status").eq("user_id", userId).maybeSingle(),
-      sb.from("ai_usage").select("id", { count: "exact", head: true }).gte("created_at", monthStart.toISOString()),
+      sb.from("bb_budgets").select("*").order("created_at", { ascending: false }),
+      sb.from("bb_subscriptions").select("plan,status").eq("user_id", userId).maybeSingle(),
+      sb.from("bb_ai_usage").select("id", { count: "exact", head: true }).gte("created_at", monthStart.toISOString()),
     ]);
     const list = (b.data ?? []) as Budget[]; setBudgets(list);
     setPlan(planById(s.data?.status === "active" ? s.data?.plan : "free"));
